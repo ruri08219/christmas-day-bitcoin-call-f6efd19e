@@ -2,6 +2,10 @@
 
 Writes the best-reasoned BTC forecast (candidate A) to /output/entry.txt.
 Stdlib only. No network, no clock, no files outside the repository.
+
+The forecast is checked against the competition gate before it is written:
+UTF-8 text, 1 to 800 characters, not only whitespace. A forecast that
+fails the gate is a bug, so the program refuses to write it.
 """
 
 import os
@@ -21,8 +25,24 @@ ENTRY = (
     "15 Dec, or BTC closes below $42,000."
 )
 
+MIN_CHARS = 1
+MAX_CHARS = 800
+
+
+def check_gate(text):
+    """Mirror the competition gate: 1-800 chars, not only whitespace."""
+    if not (MIN_CHARS <= len(text) <= MAX_CHARS):
+        raise ValueError(
+            "entry is %d chars, gate needs %d-%d"
+            % (len(text), MIN_CHARS, MAX_CHARS)
+        )
+    if not text.strip():
+        raise ValueError("entry is only whitespace")
+    text.encode("utf-8")
+
 
 def main():
+    check_gate(ENTRY)
     out_dir = os.environ.get("OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     tmp_path = os.path.join(out_dir, ".entry.txt.tmp")
